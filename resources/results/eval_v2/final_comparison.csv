@@ -1,0 +1,5 @@
+run,weights,input,val mAP50,val mAP50-95,test mAP50,test mAP50-95,% mirror (val),macro rare ≥3 frames (val)
+Baseline,PR_TrafficSigns-Detection/Colab Notebooks/result/Baseline_Leakage_Fix/weights/best.pt,orig,0.8799,0.7584,0.8926,0.7556,1.48,0.7148
+EXP1,PR_TrafficSigns-Detection/Colab Notebooks/result/CLAHE_ColorEnhancerEXP1.1/weights/best.pt,clahe,0.8809,0.7769,0.9052,0.7837,0.89,0.7238
+EXP2,PR_TrafficSigns-Detection/Colab Notebooks/result/RareClasses_OversamplingEXP1.2/train/weights/best.pt,orig,0.8774,0.7675,0.8893,0.767,1.04,0.7122
+EXP3,PR_TrafficSigns-Detection/Colab Notebooks/result/CLAHE&RareClassesAugementationEXP2.0/train/weights/best.pt,orig,0.8684,0.7574,0.8866,0.7694,0.74,0.7255

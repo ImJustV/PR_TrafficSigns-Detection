@@ -1,0 +1,12 @@
+# Môi trường và file tạm
+.venv/
+venv/
+_work/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+~$*
+*.tmp
+
+# Bản sao lưu tên tiếng Việt do API PUT /class-names-vi tạo ra
+Project_1_Backend/class_names_vi_backups/

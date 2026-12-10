@@ -1,0 +1,36 @@
+{
+  "default_model": "exp2",
+  "imgsz": 640,
+  "clahe": {"clip_limit": 2.0, "tile_grid_size": [8, 8]},
+  "metrics_note": "Đánh giá lại bằng model.val (Ultralytics 8.4.225, imgsz 640) trên split DINOv2 cluster: valid 1931 ảnh, test 961 ảnh. Đầu vào = default_clahe của từng model.",
+  "models": {
+    "baseline": {
+      "name": "Baseline (Leakage Fix)",
+      "weights": "weights/baseline.pt",
+      "default_clahe": false,
+      "description": "YOLOv8s train từ đầu trên split đã sửa leakage, không CLAHE, không copy-paste.",
+      "metrics": {"valid": {"mAP50": 0.8799, "mAP50-95": 0.7584}, "test": {"mAP50": 0.8926, "mAP50-95": 0.7556}}
+    },
+    "exp1": {
+      "name": "EXP1 - Localized Color (CLAHE)",
+      "weights": "weights/exp1_clahe.pt",
+      "default_clahe": true,
+      "description": "Train với CLAHE (khởi tạo pretrained COCO, fliplr=0). Áp CLAHE lúc suy luận để nhất quán với lúc train.",
+      "metrics": {"valid": {"mAP50": 0.8809, "mAP50-95": 0.7769}, "test": {"mAP50": 0.9052, "mAP50-95": 0.7837}}
+    },
+    "exp2": {
+      "name": "EXP2 - Copy-Paste lớp hiếm",
+      "weights": "weights/exp2_copypaste.pt",
+      "default_clahe": false,
+      "description": "Train với dữ liệu bổ sung copy-paste (feather blending) cho lớp hiếm. Model mặc định của hệ thống.",
+      "metrics": {"valid": {"mAP50": 0.8774, "mAP50-95": 0.7675}, "test": {"mAP50": 0.8893, "mAP50-95": 0.7670}}
+    },
+    "exp3": {
+      "name": "EXP3 - Kết hợp CLAHE + Copy-Paste",
+      "weights": "weights/exp3_combined.pt",
+      "default_clahe": false,
+      "description": "Train với CLAHE và dữ liệu copy-paste. Trên valid, đầu vào ảnh gốc cho mAP cao hơn đầu vào CLAHE (0.7574 so với 0.7524) nên mặc định tắt CLAHE.",
+      "metrics": {"valid": {"mAP50": 0.8684, "mAP50-95": 0.7574}, "test": {"mAP50": 0.8866, "mAP50-95": 0.7694}}
+    }
+  }
+}
