@@ -8,7 +8,15 @@ Hệ thống nhận diện 56 loại biển báo giao thông Việt Nam, gồm b
 | Project 2 | `Project_2_Frontend/` | Giao diện Streamlit, **chỉ** giao tiếp với backend qua HTTP |
 | Project 3 | `Project_3_Model/` | Notebook: phân tích dữ liệu, 3 thực nghiệm, đánh giá và chọn model |
 
-**Thành viên:** _(bổ sung họ tên và MSSV)_
+**Thành viên:**
+
+Mai Thanh Duy
+
+Nguyễn Tuấn Đạt
+
+Châu Hải Đăng
+
+Trần Đại Thắng
 
 ---
 
@@ -37,18 +45,34 @@ Hệ thống nhận diện 56 loại biển báo giao thông Việt Nam, gồm b
 │   ├── original_colab_notebooks/           # notebook train gốc trên Colab
 │   └── requirements.txt
 ├── resources/
+│   ├── dataset/                 # hai bộ dataset (xem mục 2)
+│   │   ├── Original_TrafficSign_ClusterSplit/   # đã chia lại, notebook dùng bộ này
+│   │   └── traffic-sign-detection-vietnam/      # bộ dữ liệu khác từ repo cũ, bài nộp không dùng
 │   ├── results/                 # kết quả đã tính sẵn (DINOv2, đánh giá, log train)
-│   └── dataset/                 # (tự tải về, xem mục 2)
-└── report/figures/              # hình dùng trong báo cáo
+│   └── weights/                 # exp1_clahe_best.pt: weights phụ của EXP1
+├── report/
+│   ├── BaoCao.docx              # báo cáo
+│   ├── ThuyetTrinh.pptx         # slide thuyết trình
+│   └── figures/                 # hình dùng trong báo cáo
+├── Colab Notebooks/             # notebook, kết quả và weights train gốc trên Colab (giữ nguyên từ repo cũ)
+└── .gitignore
 ```
 
 ## 2. Dataset
 
-Dataset lớn hơn 20 MB nên không đính kèm. Tải tại:
+**Link dataset:** [PlaceHolder]
 
-**Link dataset:** _(bổ sung)_
+- **Clone từ GitHub:** dataset đã có sẵn trong repo, không cần tải thêm.
+- **Bản ZIP nộp bài:** dataset lớn hơn 20 MB nên không đính kèm. Tải từ link trên và đặt vào `resources/dataset/`.
 
-Giải nén sao cho có đường dẫn:
+Repo có hai bộ dataset:
+
+| Thư mục | Nội dung |
+|---|---|
+| `Original_TrafficSign_ClusterSplit/` | Dataset gốc (Roboflow, 56 lớp, định dạng YOLO) **đã chia lại train/valid/test bằng DINOv2 + HDBSCAN** để giảm data leakage (xem `00_Preprocessing_DINOv2.ipynb`). Train 6 743, valid 1 931, test 961 ảnh. **Notebook dùng bộ này.** |
+| `traffic-sign-detection-vietnam/` | Một bộ dữ liệu biển báo khác, giữ lại từ repo cũ: 10 157 ảnh (train 8 125, val 1 016, test 1 016), kèm bảng mã lớp `classid.xlsx`. Bài nộp **không dùng** bộ này. |
+
+Cấu trúc bộ notebook dùng:
 
 ```
 resources/dataset/Original_TrafficSign_ClusterSplit/
@@ -58,7 +82,6 @@ resources/dataset/Original_TrafficSign_ClusterSplit/
 └── test/images,  test/labels
 ```
 
-Đây là dataset gốc (Roboflow, 56 lớp, định dạng YOLO) **đã chia lại train/valid/test bằng DINOv2 + HDBSCAN** để giảm data leakage (xem `00_Preprocessing_DINOv2.ipynb`).
 Backend và frontend **không cần** dataset; chỉ notebook cần.
 
 ## 3. Cài đặt
