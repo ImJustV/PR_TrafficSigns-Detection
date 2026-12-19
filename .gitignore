@@ -1,0 +1,40 @@
+# Môi trường và cache Python, Jupyter
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.cache
+
+# Dữ liệu cục bộ, lần chạy thử và file dựng tài liệu
+/_work/
+/resources/dataset/
+/runs/
+/Project_3_Model/runs/
+/report/_build/
+/Project_1_Backend/class_names_vi_backups/
+/Project_1_Backend/class_names_vi.json.tmp
+*.log
+
+# Video thử nghiệm đặt ở thư mục gốc
+/*.mp4
+/*.mov
+/*.mkv
+/*.avi
+/*.webm
+
+# Checkpoint trùng với Project_1_Backend/weights/exp1_scratch.pt
+/resources/weights/exp1_scratch_best.pt
+
+# Cấu hình riêng và file tạm của Windows, Office
+.env
+.env.*
+!.env.example
+!.env.template
+.streamlit/secrets.toml
+~$*
+Thumbs.db
+Desktop.ini
