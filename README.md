@@ -8,9 +8,9 @@ Hệ thống nhận diện 56 lớp biển báo giao thông Việt Nam bằng YO
 | Project 2 | `Project_2_Frontend/` | Giao diện Streamlit, **chỉ** giao tiếp với backend qua HTTP |
 | Project 3 | `Project_3_Model/` | Chuẩn bị dữ liệu, huấn luyện trên Colab và phân tích năm checkpoint |
 
-- [Báo cáo đồ án](report/BaoCao.docx) và [bản Markdown](report/BaoCao.md)
+- Báo cáo đồ án: [Word](report/BaoCao.docx), [PDF](report/BaoCao.pdf)
 - [PowerPoint thuyết trình, 19 slide](report/ThuyetTrinh.pptx)
-- [So sánh năm checkpoint](Project_3_Model/Phan_tich_ket_qua_huan_luyen.ipynb) và [phân tích EXP02 lật ngang](Project_3_Model/Phan_tich_EXP02_fliplr.ipynb)
+- [So sánh năm checkpoint](Project_3_Model/Phan_tich_ket_qua_huan_luyen.ipynb) và [phân tích EXP2 lật ngang](Project_3_Model/Phan_tich_EXP02_fliplr.ipynb)
 
 ---
 
@@ -32,9 +32,9 @@ Hệ thống nhận diện 56 lớp biển báo giao thông Việt Nam bằng YO
 │   └── requirements.txt
 ├── Project_3_Model/
 │   ├── 00_Preprocessing_DINOv2.ipynb
-│   ├── 01_Localized_Color_CLAHE.ipynb      # Thực nghiệm 1
-│   ├── 02_Copy_Paste_RareClass.ipynb       # Thực nghiệm 2
-│   ├── 03_Combined.ipynb                   # Thực nghiệm 3
+│   ├── 01_Localized_Color_CLAHE.ipynb      # Thử nghiệm 1
+│   ├── 02_Copy_Paste_RareClass.ipynb       # Thử nghiệm 2
+│   ├── 03_Combined.ipynb                   # Thử nghiệm 3
 │   ├── 04_Evaluation.ipynb                 # đánh giá thống nhất, chọn model
 │   ├── Phan_tich_ket_qua_huan_luyen.ipynb
 │   ├── Phan_tich_EXP02_fliplr.ipynb
@@ -44,14 +44,24 @@ Hệ thống nhận diện 56 lớp biển báo giao thông Việt Nam bằng YO
 │   ├── results/                 # kết quả đã tính sẵn (DINOv2, đánh giá, log train)
 │   └── dataset/                 # tự tạo khi có bộ dữ liệu, xem mục 2
 └── report/
-    ├── BaoCao.docx, BaoCao.md
+    ├── BaoCao.docx, BaoCao.pdf
     ├── ThuyetTrinh.pptx
     └── figures/
 ```
 
 ## 2. Dataset
 
-Để chạy notebook cần ảnh gốc, lấy bộ `Original_TrafficSign_ClusterSplit` từ kho dữ liệu của nhóm. Giải nén theo cấu trúc sau hoặc đặt `TRAFFIC_SIGNS_DATASET` trỏ đến thư mục chứa `data.yaml`.
+**Link dataset (khoảng 742 MB):** [Original_TrafficSign_ClusterSplit trên nhánh `main`](https://github.com/ImJustV/PR_TrafficSigns-Detection/tree/main/Datasets/Original_TrafficSign_ClusterSplit/Original_TrafficSign_ClusterSplit)
+
+Tải riêng dataset, không cần tải cả repo:
+
+```powershell
+git clone --depth 1 --filter=blob:none --sparse -b main https://github.com/ImJustV/PR_TrafficSigns-Detection dataset_repo
+cd dataset_repo
+git sparse-checkout set "Datasets/Original_TrafficSign_ClusterSplit"
+```
+
+Để chạy notebook, chép thư mục `Original_TrafficSign_ClusterSplit` bên trong (thư mục có `data.yaml`) vào vị trí sau, hoặc đặt `TRAFFIC_SIGNS_DATASET` trỏ đến thư mục chứa `data.yaml`.
 
 ```
 resources/dataset/Original_TrafficSign_ClusterSplit/
@@ -132,15 +142,15 @@ Ví dụ:
 curl.exe -X POST "http://127.0.0.1:8000/predict?model=exp2&conf=0.25" -F "file=@anh.jpg"
 ```
 
-Kết quả thật trên một ảnh của tập test (RTX 3050 Laptop; giữ 1 trong 3 biển phát hiện được):
+Kết quả thật trên một ảnh của tập test (chạy bằng CPU; giữ 1 trong 4 biển phát hiện được):
 
 ```json
 {
-  "model": "exp2", "model_name": "EXP2 - Copy-Paste lớp hiếm", "clahe": false,
-  "image": {"width": 640, "height": 640}, "num_detections": 3,
-  "detections": [{"class_id": 45, "class_name": "W-207c", "class_name_vi": "Giao nhau với đường không ưu tiên",
-                  "confidence": 0.9324, "bbox_xyxy": [324.7, 288.5, 337.6, 306.8]}],
-  "timing": {"clahe_ms": 0.0, "model_ms": 38.17, "total_ms": 38.17, "fps": 26.2}
+  "model": "exp2", "model_name": "EXP02 Copy-Paste (fliplr=0.5)", "clahe": false,
+  "image": {"width": 640, "height": 640}, "num_detections": 4,
+  "detections": [{"class_id": 50, "class_name": "W-224", "class_name_vi": "Đường người đi bộ cắt ngang",
+                  "confidence": 0.9216, "bbox_xyxy": [254.6, 106.5, 357.3, 267.0]}],
+  "timing": {"clahe_ms": 0.0, "model_ms": 85.6, "total_ms": 85.6, "fps": 11.7}
 }
 ```
 
@@ -171,18 +181,19 @@ Màu box thể hiện **độ tin cậy** (≥ 50% xanh lá, 25–50% cam, < 25%
 
 Năm checkpoint YOLOv8s được huấn luyện từ đầu trên Colab T4. Bảng dưới dùng kết quả **chấm lại** cùng điều kiện trên RTX 3050 Laptop, với `model.val` của Ultralytics 8.4.225, ảnh đầu vào 640, validation 1.931 ảnh và test 961 ảnh.
 
-| Model | Thực nghiệm | CLAHE lúc suy luận | Valid mAP50 / mAP50-95 | Test mAP50 / mAP50-95 |
+| Model | Thử nghiệm | CLAHE lúc suy luận | Valid mAP50 / mAP50-95 | Test mAP50 / mAP50-95 |
 |---|---|---|---|---|
 | `baseline` | Baseline (split đã sửa leakage) | không | 0.8799 / 0.7584 | 0.8926 / 0.7556 |
-| `exp1` | EXP01 Scratch: Localized Color (CLAHE) | không | 0.8831 / 0.7590 | 0.8926 / 0.7533 |
-| **`exp2`** | **EXP02 Copy-Paste, `fliplr=0.5` (mặc định)** | không | 0.8774 / 0.7675 | 0.8893 / 0.7670 |
-| `exp2_fliplr0` | EXP02 Copy-Paste, `fliplr=0` | không | 0.8686 / 0.7582 | 0.9011 / 0.7636 |
+| `exp1` | EXP1: Localized Color (CLAHE) | không | 0.8831 / 0.7590 | 0.8926 / 0.7533 |
+| **`exp2`** | **EXP2 Copy-Paste, `fliplr=0.5` (mặc định)** | không | 0.8774 / 0.7675 | 0.8893 / 0.7670 |
+| `exp2_fliplr0` | EXP2 Copy-Paste, `fliplr=0` | không | 0.8686 / 0.7582 | 0.9011 / 0.7636 |
 | `exp3` | EXP3: Kết hợp CLAHE + Copy-Paste | không | 0.8684 / 0.7574 | 0.8866 / 0.7694 |
 
-- **Chọn bản demo.** EXP02 `fliplr=0.5` dẫn đầu mAP50–95 trên validation (0.7675). EXP03 dẫn đầu chỉ số này trên test (0.7694).
-- **Biển đối xứng.** Trên 675 hộp thuộc nhóm kiểm tra, hai bản EXP02 lần lượt nhầm đối xứng 7 và 13 lần. Sáu lỗi tăng thêm tập trung ở hai khung hình gốc.
+- **Tên trong ứng dụng.** Giao diện và JSON hiện EXP1 là "EXP01 Scratch", EXP2 là "EXP02 Copy-Paste", bản `fliplr=0` là "EXP02 Final".
+- **Chọn bản demo.** EXP2 `fliplr=0.5` dẫn đầu mAP50-95 trên validation (0.7675). EXP3 dẫn đầu chỉ số này trên test (0.7694).
+- **Biển đối xứng.** Trên 675 hộp thuộc nhóm kiểm tra, hai bản EXP2 lần lượt nhầm đối xứng 7 và 13 lần. Sáu lỗi tăng thêm tập trung ở hai khung hình gốc.
 - **Demo Live.** Cả hai bản nhận đủ 6 loại biển trên clip thử khi bật Tracking và đặt confidence 65%. Thời gian P-130 xuất hiện liên tục dài nhất là 3,30–3,37 giây với `fliplr=0.5` và 0,47 giây với `fliplr=0`.
-- **Nguồn số liệu.** Bảng dùng kết quả chấm lại theo cùng quy trình. Log Colab của EXP02 `fliplr=0` ghi đỉnh validation 0.7587 và lần test trên T4 ghi 0.7640 cho mAP50–95.
+- **Nguồn số liệu.** Bảng dùng kết quả chấm lại theo cùng quy trình. Log Colab của EXP2 `fliplr=0` ghi đỉnh validation 0.7587 và lần test trên T4 ghi 0.7640 cho mAP50-95.
 
 ## 8. Notebook (Project 3)
 
@@ -196,22 +207,22 @@ jupyter notebook
 | Notebook | Nội dung |
 |---|---|
 | `00_Preprocessing_DINOv2` | Thống kê dữ liệu, phát hiện leakage của split gốc, chia lại bằng DINOv2 + HDBSCAN, lỗi nhãn W-235 |
-| `01_Localized_Color_CLAHE` | Thực nghiệm 1: tăng cường màu cục bộ bằng CLAHE |
-| `02_Copy_Paste_RareClass` | Thực nghiệm 2: copy-paste bổ sung lớp hiếm |
-| `03_Combined` | Thực nghiệm 3: kết hợp hai phương pháp |
+| `01_Localized_Color_CLAHE` | Thử nghiệm 1: tăng cường màu cục bộ bằng CLAHE |
+| `02_Copy_Paste_RareClass` | Thử nghiệm 2: copy-paste bổ sung lớp hiếm |
+| `03_Combined` | Thử nghiệm 3: kết hợp hai phương pháp |
 | `04_Evaluation` | Đánh giá thống nhất, bootstrap CI, phân tích cặp biển trái/phải, chọn model |
 | `Phan_tich_ket_qua_huan_luyen` | So sánh năm checkpoint, tập con dữ liệu, lớp hiếm và đường cong train |
-| `Phan_tich_EXP02_fliplr` | Đối chiếu EXP02 lật ngang 0.5 và 0.0 theo cặp biển, frame gốc và hai lượt Live |
+| `Phan_tich_EXP02_fliplr` | Đối chiếu EXP2 lật ngang 0.5 và 0.0 theo cặp biển, frame gốc và hai lượt Live |
 
-- Các notebook phân tích 01–03 có thể đọc kết quả sẵn với `RUN_TRAIN = False`. Log nằm trong `resources/results/training_logs/`.
-- Các notebook Colab nằm trong [original_colab_notebooks](Project_3_Model/original_colab_notebooks). Để tái lập EXP02 lật ngang bằng 0, dùng [EXP2_CopyPaste_fliplr0.ipynb](Project_3_Model/original_colab_notebooks/EXP2_CopyPaste_fliplr0.ipynb). Notebook mount Drive, lưu `last.pt` và tiếp tục từ checkpoint còn trạng thái huấn luyện.
+- Các notebook phân tích 01–03 có thể đọc kết quả sẵn với `RUN_TRAIN = False`. Log nằm trong `resources/results/training_logs/`. Thư mục `EXP1_pretrained` là lần chạy thăm dò từ trọng số COCO (`yolov8s.pt`, `fliplr=0`, mAP50-95 validation cao nhất 0.7752), được nhắc ở mục 2.9 của báo cáo và không có trong ứng dụng.
+- Các notebook Colab nằm trong [original_colab_notebooks](Project_3_Model/original_colab_notebooks). Để tái lập EXP2 lật ngang bằng 0, dùng [EXP2_CopyPaste_fliplr0.ipynb](Project_3_Model/original_colab_notebooks/EXP2_CopyPaste_fliplr0.ipynb). Notebook mount Drive, lưu `last.pt` và tiếp tục từ checkpoint còn trạng thái huấn luyện.
 - Các kết quả tính lâu (embedding DINOv2, `model.val`, bootstrap…) đã lưu sẵn trong `resources/results/`, nên chạy lại không phải tính lại.
 - Notebook 00–04 cần dataset đã giải nén. Có thể chạy từ gốc project hoặc Project_3_Model. Nếu dataset nằm ngoài vị trí mặc định, đặt `TRAFFIC_SIGNS_DATASET` tới thư mục chứa data.yaml.
 - Hai notebook Phan_tich có dữ liệu nhúng và chạy bằng pandas, Matplotlib.
 
 ## 9. Hạn chế đã biết
 
-- **Cặp biển trái/phải.** Các lỗi nhầm phụ thuộc vào lớp và khung hình. Kết quả của hai bản EXP02 trên tập kiểm tra hiện tại chưa đủ để kết luận tác động của lật ngang đối với mọi cặp biển.
+- **Cặp biển trái/phải.** Các lỗi nhầm phụ thuộc vào lớp và khung hình. Kết quả của hai bản EXP2 trên tập kiểm tra hiện tại chưa đủ để kết luận tác động của lật ngang đối với mọi cặp biển.
 - **Lớp W-235 ("Đường đôi") bị gán nhãn nhầm** trong dataset gốc: cả 5 mẫu thực chất là biển "Trẻ em" (W-225). Ứng dụng hiển thị W-235 là "Trẻ em".
 - Một số mã lớp của dataset khác mã QCVN 41:2024: P-245a = W.245a, R-407a = I.407a, R-409 = I.409, R-425 = I.425, R-434 = I.434a.
 - **Rò rỉ theo video nguồn.** Chia theo cụm giảm số frame gốc xuất hiện ở nhiều tập từ 1.517 còn 3, nhưng 169/216 video nguồn vẫn xuất hiện ở nhiều tập. Hiệu năng trên video mới cần được đo riêng.

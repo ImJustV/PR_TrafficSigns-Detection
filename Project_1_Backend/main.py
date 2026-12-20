@@ -12,6 +12,7 @@ import tempfile
 import threading
 import time
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -38,7 +39,7 @@ CLAHE = A.CLAHE(clip_limit=(CONFIG["clahe"]["clip_limit"],) * 2,
                 tile_grid_size=tuple(CONFIG["clahe"]["tile_grid_size"]), p=1.0)
 
 MODELS: dict[str, YOLO] = {}
-LOCK = threading.Lock()  # một GPU dùng chung: xử lý tuần tự từng request
+LOCK = threading.Lock()  # một GPU dùng chung: mỗi lúc chỉ suy luận một ảnh/frame
 
 
 def _sync() -> None:
@@ -176,7 +177,8 @@ def update_class_names_vi(body: ClassNamesVI):
         return {"updated": 0, "changed": {}, "backup": None}
     with LOCK:
         VI_BACKUP_DIR.mkdir(exist_ok=True)
-        backup = VI_BACKUP_DIR / f"class_names_vi_{time.strftime('%Y%m%d_%H%M%S')}.json"
+        # có micro giây để hai lần lưu trong cùng một giây không ghi đè bản sao lưu của nhau
+        backup = VI_BACKUP_DIR / f"class_names_vi_{datetime.now():%Y%m%d_%H%M%S_%f}.json"
         shutil.copy2(VI_PATH, backup)
         for old in sorted(VI_BACKUP_DIR.glob("class_names_vi_*.json"))[:-VI_BACKUP_KEEP]:
             old.unlink()
@@ -190,8 +192,9 @@ def update_class_names_vi(body: ClassNamesVI):
     return {"updated": len(changed), "changed": changed, "backup": backup.name}
 
 
+# Hai endpoint suy luận dùng `def` thường để FastAPI chạy trong thread pool, không chặn event loop.
 @app.post("/predict")
-async def predict(
+def predict(
     file: UploadFile = File(..., description="Ảnh JPG/PNG"),
     model: Optional[str] = Query(None, description="baseline | exp1 | exp2 | exp2_fliplr0 | exp3 (mặc định: exp2)"),
     clahe: Optional[bool] = Query(None, description="Bật/tắt CLAHE; bỏ trống = theo mặc định của model"),
@@ -199,7 +202,9 @@ async def predict(
     iou: float = Query(0.7, ge=0.1, le=1.0),
 ):
     key, use_clahe = _resolve(model, clahe)
-    img = cv2.imdecode(np.frombuffer(await file.read(), np.uint8), cv2.IMREAD_COLOR)
+    data = file.file.read()
+    # cv2.imdecode ném lỗi với dữ liệu rỗng nên phải kiểm tra trước
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR) if data else None
     if img is None:
         raise HTTPException(400, "Không đọc được ảnh. Hãy gửi file JPG hoặc PNG.")
     with LOCK:
@@ -215,7 +220,7 @@ async def predict(
 
 
 @app.post("/predict-video")
-async def predict_video(
+def predict_video(
     file: UploadFile = File(..., description="Video MP4/MOV/AVI"),
     model: Optional[str] = Query(None, description="baseline | exp1 | exp2 | exp2_fliplr0 | exp3 (mặc định: exp2)"),
     clahe: Optional[bool] = Query(None, description="Bật/tắt CLAHE; bỏ trống = theo mặc định của model"),
@@ -229,7 +234,7 @@ async def predict_video(
     fd, tmp = tempfile.mkstemp(suffix=suffix)
     try:
         with os.fdopen(fd, "wb") as f:
-            f.write(await file.read())
+            shutil.copyfileobj(file.file, f)
         cap = cv2.VideoCapture(tmp)
         if not cap.isOpened():
             raise HTTPException(400, "Không đọc được video.")
@@ -241,19 +246,19 @@ async def predict_video(
             "frame_count": int(cap.get(cv2.CAP_PROP_FRAME_COUNT)),
         }
         frames, idx = [], 0
-        with LOCK:
-            while len(frames) < max_frames:
-                ok, img = cap.read()
-                if not ok:
-                    break
-                if idx % frame_stride == 0:
+        while len(frames) < max_frames:
+            ok, img = cap.read()
+            if not ok:
+                break
+            if idx % frame_stride == 0:
+                with LOCK:  # khoá theo từng frame để request khác được xen vào giữa video
                     out = _infer(key, img, use_clahe, conf, iou)
-                    frames.append({
-                        "frame_index": idx,
-                        "time_s": round(idx / src_fps, 3) if src_fps else None,
-                        **out,
-                    })
-                idx += 1
+                frames.append({
+                    "frame_index": idx,
+                    "time_s": round(idx / src_fps, 3) if src_fps else None,
+                    **out,
+                })
+            idx += 1
         cap.release()
     finally:
         os.remove(tmp)

@@ -69,7 +69,7 @@ def det_table(dets):
                         "Độ tin cậy": f'{d["confidence"]:.0%}',
                         "Vị trí (x1, y1, x2, y2)": ", ".join(f"{v:.0f}" for v in d["bbox_xyxy"])}
                        for d in dets])
-    st.dataframe(df, hide_index=True, use_container_width=True)
+    st.dataframe(df, hide_index=True, width="stretch")
 
 
 def write_annotated_video(src_path, frames, out_path, track=True):
@@ -122,7 +122,7 @@ use_track = st.sidebar.toggle(
 
 with st.sidebar.expander("Thông tin model", expanded=True):
     st.write(m["description"])
-    st.dataframe(pd.DataFrame(m["metrics"]).T, use_container_width=True)
+    st.dataframe(pd.DataFrame(m["metrics"]).T, width="stretch")
     st.caption(info["metrics_note"])
 st.sidebar.caption(info["timing_note"])
 
@@ -144,8 +144,8 @@ if mode == "Ảnh":
                          f'{res["num_detections"]} biển báo')
             timing_row(res["timing"], rtt)
             c1, c2 = st.columns(2)
-            c1.image(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), caption="Ảnh gốc", use_container_width=True)
-            c2.image(draw(img, res["detections"]), caption="Kết quả", use_container_width=True)
+            c1.image(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), caption="Ảnh gốc", width="stretch")
+            c2.image(draw(img, res["detections"]), caption="Kết quả", width="stretch")
             st.caption(legend_md())
             det_table(res["detections"])
         else:
@@ -158,11 +158,11 @@ if mode == "Ảnh":
                              "Số biển": res["num_detections"], "FPS": res["timing"]["fps"],
                              "Tổng (ms)": res["timing"]["total_ms"],
                              "Biển phát hiện được": ", ".join(d["class_name_vi"] for d in res["detections"])})
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
             cols = st.columns(2)
             for i, res in enumerate(results):
                 cols[i % 2].image(draw(img, res["detections"]), caption=res["model_name"],
-                                  use_container_width=True)
+                                  width="stretch")
 
 elif mode == "Tên biển":
     st.subheader("Tên tiếng Việt của các biển báo")
@@ -314,7 +314,7 @@ else:
         if agg:
             df = pd.DataFrame(sorted(agg.values(), key=lambda a: -a["Số frame"]))
             df["Độ tin cậy cao nhất"] = df["Độ tin cậy cao nhất"].map("{:.0%}".format)
-            st.dataframe(df, hide_index=True, use_container_width=True)
+            st.dataframe(df, hide_index=True, width="stretch")
         else:
             st.info("Không phát hiện biển báo nào.")
 
@@ -326,7 +326,7 @@ else:
         ok, img = cap.read()
         cap.release()
         if ok:
-            st.image(draw(img, fr["detections"], vi_names=True), use_container_width=True,
+            st.image(draw(img, fr["detections"], vi_names=True), width="stretch",
                      caption=f'Frame {fr["frame_index"]} · {fr["timing"]["total_ms"]:.0f} ms · '
                              f'{fr["timing"]["fps"]:.1f} FPS')
         det_table(fr["detections"])
