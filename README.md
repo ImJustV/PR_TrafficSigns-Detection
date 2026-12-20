@@ -38,6 +38,7 @@ Hệ thống nhận diện 56 lớp biển báo giao thông Việt Nam bằng YO
 │   ├── 04_Evaluation.ipynb                 # đánh giá thống nhất, chọn model
 │   ├── Phan_tich_ket_qua_huan_luyen.ipynb
 │   ├── Phan_tich_EXP02_fliplr.ipynb
+│   ├── local_flip_test.py                  # phép thử lật riêng vùng biển
 │   ├── original_colab_notebooks/           # notebook tiền xử lý và huấn luyện trên Colab
 │   └── requirements.txt
 ├── resources/
@@ -216,13 +217,14 @@ jupyter notebook
 
 - Các notebook phân tích 01–03 có thể đọc kết quả sẵn với `RUN_TRAIN = False`. Log nằm trong `resources/results/training_logs/`. Thư mục `EXP1_pretrained` là lần chạy thăm dò từ trọng số COCO (`yolov8s.pt`, `fliplr=0`, mAP50-95 validation cao nhất 0.7752), được nhắc ở mục 2.9 của báo cáo và không có trong ứng dụng.
 - Các notebook Colab nằm trong [original_colab_notebooks](Project_3_Model/original_colab_notebooks). Để tái lập EXP2 lật ngang bằng 0, dùng [EXP2_CopyPaste_fliplr0.ipynb](Project_3_Model/original_colab_notebooks/EXP2_CopyPaste_fliplr0.ipynb). Notebook mount Drive, lưu `last.pt` và tiếp tục từ checkpoint còn trạng thái huấn luyện.
+- Phép thử lật riêng vùng biển cho bản `fliplr=0` chạy bằng `Project_3_Model/local_flip_test.py`; kết quả nằm ở `resources/results/eval_v2/stats/localflip_EXP2_fliplr0_orig_valid.csv`.
 - Các kết quả tính lâu (embedding DINOv2, `model.val`, bootstrap…) đã lưu sẵn trong `resources/results/`, nên chạy lại không phải tính lại.
 - Notebook 00–04 cần dataset đã giải nén. Có thể chạy từ gốc project hoặc Project_3_Model. Nếu dataset nằm ngoài vị trí mặc định, đặt `TRAFFIC_SIGNS_DATASET` tới thư mục chứa data.yaml.
 - Hai notebook Phan_tich có dữ liệu nhúng và chạy bằng pandas, Matplotlib.
 
 ## 9. Hạn chế đã biết
 
-- **Cặp biển trái/phải.** Các lỗi nhầm phụ thuộc vào lớp và khung hình. Kết quả của hai bản EXP2 trên tập kiểm tra hiện tại chưa đủ để kết luận tác động của lật ngang đối với mọi cặp biển.
+- **Cặp biển trái/phải.** Khi lật riêng vùng biển, EXP2 vẫn giữ nhãn cũ ở 99.4% số biển, tức gần như không dựa vào hướng mũi tên. Bản `fliplr=0` đổi sang lớp đối xứng ở 38.3% số biển, nhưng chưa giảm nhầm trên ảnh validation gốc.
 - **Lớp W-235 ("Đường đôi") bị gán nhãn nhầm** trong dataset gốc: cả 5 mẫu thực chất là biển "Trẻ em" (W-225). Ứng dụng hiển thị W-235 là "Trẻ em".
 - Một số mã lớp của dataset khác mã QCVN 41:2024: P-245a = W.245a, R-407a = I.407a, R-409 = I.409, R-425 = I.425, R-434 = I.434a.
 - **Rò rỉ theo video nguồn.** Chia theo cụm giảm số frame gốc xuất hiện ở nhiều tập từ 1.517 còn 3, nhưng 169/216 video nguồn vẫn xuất hiện ở nhiều tập. Hiệu năng trên video mới cần được đo riêng.
