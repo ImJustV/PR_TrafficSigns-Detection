@@ -180,7 +180,7 @@ Màu box thể hiện **độ tin cậy** (≥ 50% xanh lá, 25–50% cam, < 25%
 
 ## 7. Model và kết quả
 
-Năm checkpoint YOLOv8s được huấn luyện từ đầu trên Colab T4. Bảng dưới dùng kết quả **chấm lại** cùng điều kiện trên RTX 3050 Laptop, với `model.val` của Ultralytics 8.4.225, ảnh đầu vào 640, validation 1.931 ảnh và test 961 ảnh.
+Năm checkpoint YOLOv8s được huấn luyện từ đầu trên Colab T4. Bảng dưới dùng kết quả **chấm lại** cùng điều kiện trên RTX 3050 Laptop, với `model.val` của Ultralytics 8.4.225, ảnh đầu vào 640, validation 1 931 ảnh và test 961 ảnh.
 
 | Model | Thử nghiệm | CLAHE lúc suy luận | Valid mAP50 / mAP50-95 | Test mAP50 / mAP50-95 |
 |---|---|---|---|---|
@@ -193,7 +193,7 @@ Năm checkpoint YOLOv8s được huấn luyện từ đầu trên Colab T4. Bả
 - **Tên trong ứng dụng.** Giao diện và JSON hiện EXP1 là "EXP01 Scratch", EXP2 là "EXP02 Copy-Paste", bản `fliplr=0` là "EXP02 Final".
 - **Chọn bản demo.** EXP2 `fliplr=0.5` dẫn đầu mAP50-95 trên validation (0.7675). EXP3 dẫn đầu chỉ số này trên test (0.7694).
 - **Biển đối xứng.** Trên 675 hộp thuộc nhóm kiểm tra, hai bản EXP2 lần lượt nhầm đối xứng 7 và 13 lần. Sáu lỗi tăng thêm tập trung ở hai khung hình gốc.
-- **Demo Live.** Cả hai bản nhận đủ 6 loại biển trên clip thử khi bật Tracking và đặt confidence 65%. Thời gian P-130 xuất hiện liên tục dài nhất là 3,30–3,37 giây với `fliplr=0.5` và 0,47 giây với `fliplr=0`.
+- **Demo Live.** Cả hai bản nhận đủ 6 loại biển trên clip thử khi bật Tracking và đặt confidence 65%. Thời gian P-130 xuất hiện liên tục dài nhất là 3.30–3.37 giây với `fliplr=0.5` và 0.47 giây với `fliplr=0`.
 - **Nguồn số liệu.** Bảng dùng kết quả chấm lại theo cùng quy trình. Log Colab của EXP2 `fliplr=0` ghi đỉnh validation 0.7587 và lần test trên T4 ghi 0.7640 cho mAP50-95.
 
 ## 8. Notebook (Project 3)
@@ -215,7 +215,7 @@ jupyter notebook
 | `Phan_tich_ket_qua_huan_luyen` | So sánh năm checkpoint, tập con dữ liệu, lớp hiếm và đường cong train |
 | `Phan_tich_EXP02_fliplr` | Đối chiếu EXP2 lật ngang 0.5 và 0.0 theo cặp biển, frame gốc và hai lượt Live |
 
-- Các notebook phân tích 01–03 có thể đọc kết quả sẵn với `RUN_TRAIN = False`. Log nằm trong `resources/results/training_logs/`. Thư mục `EXP1_pretrained` là lần chạy thăm dò từ trọng số COCO (`yolov8s.pt`, `fliplr=0`, mAP50-95 validation cao nhất 0.7752), được nhắc ở mục 2.9 của báo cáo và không có trong ứng dụng.
+- Các notebook phân tích 01–03 có thể đọc kết quả sẵn với `RUN_TRAIN = False`. Log nằm trong `resources/results/training_logs/`. Thư mục `EXP1_pretrained` là lần chạy thăm dò từ trọng số COCO (`yolov8s.pt`, `fliplr=0`, mAP50-95 validation cao nhất 0.7752), được trình bày ở mục 2.9 và 3.10 của báo cáo và không có trong ứng dụng.
 - Các notebook Colab nằm trong [original_colab_notebooks](Project_3_Model/original_colab_notebooks). Để tái lập EXP2 lật ngang bằng 0, dùng [EXP2_CopyPaste_fliplr0.ipynb](Project_3_Model/original_colab_notebooks/EXP2_CopyPaste_fliplr0.ipynb). File này là phiên Colab thứ hai (epoch 66–100 và kết quả test); phiên đầu (epoch 1–65) nằm ở [EXP2_CopyPaste_fliplr0_first_session.ipynb](Project_3_Model/original_colab_notebooks/EXP2_CopyPaste_fliplr0_first_session.ipynb). Notebook mount Drive, lưu `last.pt` và tiếp tục từ checkpoint còn trạng thái huấn luyện.
 - Phép thử lật riêng vùng biển cho bản `fliplr=0` chạy bằng `Project_3_Model/local_flip_test.py`; kết quả nằm ở `resources/results/eval_v2/stats/localflip_EXP2_fliplr0_orig_valid.csv`.
 - Các kết quả tính lâu (embedding DINOv2, `model.val`, bootstrap…) đã lưu sẵn trong `resources/results/`, nên chạy lại không phải tính lại.
@@ -227,5 +227,5 @@ jupyter notebook
 - **Cặp biển trái/phải.** Khi lật riêng vùng biển, EXP2 vẫn giữ nhãn cũ ở 99.4% số biển, tức gần như không dựa vào hướng mũi tên. Bản `fliplr=0` đổi sang lớp đối xứng ở 38.3% số biển, nhưng chưa giảm nhầm trên ảnh validation gốc.
 - **Lớp W-235 ("Đường đôi") bị gán nhãn nhầm** trong dataset gốc: cả 5 mẫu thực chất là biển "Trẻ em" (W-225). Ứng dụng hiển thị W-235 là "Trẻ em".
 - Một số mã lớp của dataset khác mã QCVN 41:2024: P-245a = W.245a, R-407a = I.407a, R-409 = I.409, R-425 = I.425, R-434 = I.434a.
-- **Rò rỉ theo video nguồn.** Chia theo cụm giảm số frame gốc xuất hiện ở nhiều tập từ 1.517 còn 3, nhưng 169/216 video nguồn vẫn xuất hiện ở nhiều tập. Hiệu năng trên video mới cần được đo riêng.
+- **Rò rỉ theo video nguồn.** Chia theo cụm giảm số frame gốc xuất hiện ở nhiều tập từ 1 517 còn 3, nhưng 169/216 video nguồn vẫn xuất hiện ở nhiều tập. Hiệu năng trên video mới cần được đo riêng.
 - Tên tiếng Việt dựa trên QCVN 41:2024/BGTVT, một số tên được rút gọn (xem `_source` trong `class_names_vi.json`).
